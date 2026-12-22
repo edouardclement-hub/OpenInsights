@@ -1,18 +1,36 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useId, useRef } from "react";
 import Image from "next/image";
 import type { AssessmentSlide } from "@/lib/assessment-slides";
 import { trackEvent } from "@/lib/analytics";
 
+/**
+ * Which deck the keyboard drives when a page carries more than one. A deck open
+ * in full screen always has it; otherwise it is the deck last clicked or
+ * focused, and until one has been, the page's main deck.
+ */
+let fullScreenDeck: string | null = null;
+let lastUsedDeck: string | null = null;
+
 export function AssessmentSlideshow({
   slides,
   pdf,
+  label,
+  companion = false,
 }: {
   slides: AssessmentSlide[];
   /** Full deck behind the slides, offered from the full-screen toolbar. */
   pdf?: { href: string; filename: string };
+  /** Accessible name for the deck, to tell it apart from another on the page. */
+  label?: string;
+  /**
+   * A second deck further down the page: its images load lazily, and it takes
+   * the arrow keys only once the reader has used it.
+   */
+  companion?: boolean;
 }) {
+  const deckId = useId();
   const [i, setI] = useState(0);
   const [full, setFull] = useState(false);
   const total = slides.length;
@@ -23,16 +41,37 @@ export function AssessmentSlideshow({
   const openerRef = useRef<HTMLButtonElement>(null);
   const touchX = useRef<number | null>(null);
 
+  const markUsed = useCallback(() => {
+    lastUsedDeck = deckId;
+  }, [deckId]);
+
+  useEffect(
+    () => () => {
+      if (lastUsedDeck === deckId) lastUsedDeck = null;
+    },
+    [deckId]
+  );
+
+  useEffect(() => {
+    if (!full) return;
+    fullScreenDeck = deckId;
+    return () => {
+      fullScreenDeck = null;
+    };
+  }, [full, deckId]);
+
   // Arrow keys drive the slideshow; Escape leaves full screen.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const owner = fullScreenDeck ?? lastUsedDeck;
+      if (owner === null ? companion : owner !== deckId) return;
       if (e.key === "ArrowLeft") prev();
       else if (e.key === "ArrowRight") next();
       else if (e.key === "Escape" && full) setFull(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [prev, next, full]);
+  }, [prev, next, full, companion, deckId]);
 
   // Lock background scroll while the lightbox is open, and move focus into it.
   // Focus only returns to the opener after a real close: focusing on mount would
@@ -81,7 +120,14 @@ export function AssessmentSlideshow({
 
   return (
     <>
-      <div className="slideshow" aria-roledescription="carousel">
+      <div
+        className="slideshow"
+        role={label ? "group" : undefined}
+        aria-label={label}
+        aria-roledescription="carousel"
+        onPointerDown={markUsed}
+        onFocus={markUsed}
+      >
         <button
           ref={openerRef}
           type="button"
@@ -98,7 +144,7 @@ export function AssessmentSlideshow({
             fill
             sizes="(max-width: 768px) 100vw, 800px"
             style={{ objectFit: "contain" }}
-            priority={i === 0}
+            priority={!companion && i === 0}
           />
           <span className="slideshow-expand-badge" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" strokeWidth="2">

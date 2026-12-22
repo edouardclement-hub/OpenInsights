@@ -2819,3 +2819,14 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
   .nl-actions { flex-direction: column-reverse; }
   .nl-actions > * { width: 100%; }
 }
+
+/* ---------------------------------------------------------------------------
+   Companion deck: a second slideshow with a short introduction, between the
+   dashboard and the Assumptions summary.
+   --------------------------------------------------------------------------- */
+.companion-deck { scroll-margin-top: 88px; }   /* clears the 64px sticky nav */
+.companion-deck .slideshow { margin: 24px 0 14px; }
+.companion-deck-intro {
+  font-size: 15px; color: var(--slate); line-height: 1.65; margin-bottom: 14px;
+}
+.companion-deck-intro a { color: var(--teal); font-weight: 600; }

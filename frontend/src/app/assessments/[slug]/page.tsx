@@ -12,8 +12,9 @@ import { assessmentBaselineId, baselinePath, getBaseline } from "@/lib/baselines
 import { AssessmentSlideshow } from "@/components/blocks/AssessmentSlideshow";
 import { AssessmentDisclosure } from "@/components/blocks/AssessmentDisclosure";
 import { AssessmentDashboard } from "@/components/blocks/AssessmentDashboard";
+import { HashTargetScroll } from "@/components/blocks/HashTargetScroll";
 import { HoverScrollAside } from "@/components/blocks/HoverScrollAside";
-import { getAssessmentSlideshow } from "@/lib/assessment-slides";
+import { getAssessmentSlideshow, getCompanionDeck } from "@/lib/assessment-slides";
 
 export const revalidate = 60;
 
@@ -204,6 +205,7 @@ export default async function AssessmentDetailPage({
   if (!a) notFound();
 
   const slideshow = getAssessmentSlideshow(a.slug);
+  const companion = getCompanionDeck(a.slug);
 
   // The Baseline version this assessment was run against, if it records one.
   const baselineId = assessmentBaselineId(a);
@@ -336,6 +338,36 @@ export default async function AssessmentDetailPage({
           )}
 
           {a.ideaEmbedUrl && <AssessmentDashboard url={a.ideaEmbedUrl} />}
+
+          {companion && (
+            <section id={companion.id} className="detail-section companion-deck">
+              <HashTargetScroll id={companion.id} />
+              <h2>{companion.heading}</h2>
+              {companion.intro.map((block, i) => (
+                <p key={i} className="companion-deck-intro">
+                  {renderLinks(block, `companion-${i}`)}
+                </p>
+              ))}
+              <AssessmentSlideshow
+                slides={companion.slides}
+                pdf={companion.pdf}
+                label={companion.heading}
+                companion
+              />
+              <a
+                className="dashboard-fallback-link"
+                href={companion.pdf.href}
+                download={companion.pdf.filename}
+              >
+                <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>{companion.downloadLabel}</span>
+              </a>
+            </section>
+          )}
 
           <div className="detail-section">
             <AssessmentDisclosure
@@ -503,6 +535,18 @@ export default async function AssessmentDetailPage({
                 </button>
               )}
             </div>
+            {companion && (
+              <div className="qf-row">
+                <a href={`#${companion.id}`} className="download-btn">
+                  <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="12" rx="1" />
+                    <path d="M12 16v4" />
+                    <path d="M8 20h8" />
+                  </svg>
+                  <span>{companion.sidebarLabel}</span>
+                </a>
+              </div>
+            )}
             {a.ideaUrl && (
               <div className="qf-row">
                 <a href={a.ideaUrl} target="_blank" rel="noreferrer" className="download-btn">
