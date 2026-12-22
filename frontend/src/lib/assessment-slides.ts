@@ -70,8 +70,8 @@ const COMPANION_DECKS: Record<string, CompanionDeck> = {
     id: "net-zero-action-agenda",
     heading: "Results through a Net-Zero Action Agenda lens",
     intro: [
-      "This companion deck organizes our published Powering Canada Strong results around the four building blocks of the federal [Net-Zero Action Agenda](https://www.canada.ca/en/environment-climate-change/services/climate-change/net-zero-action/agenda.html): Build, Switch, Transform and Innovate. It contains no new analysis.",
-      "Viewed through the NZAA's own KPIs, Canada's current-policy and PCS trajectory move in the intended direction on most indicators, but fall short of the 2050 targets wherever explicit targets are set. In 2050, generation capacity reaches 261 GW (target: more than 310 GW) and electricity supplies 27.5% of final energy (target: about 40%). Indicators outside the models' scope are omitted.",
+      "This companion deck organizes our published Powering Canada Strong results around the four building blocks of the federal [Net-Zero Action Agenda](https://www.canada.ca/en/environment-climate-change/services/climate-change/net-zero-action/agenda.html) (NZAA): Build, Switch, Transform and Innovate. It contains no new analysis.",
+      "Viewed through the NZAA's own KPIs, Canada's current-policy and PCS trajectories move in the intended direction on most indicators, but fall short of the 2050 targets wherever explicit targets are set. In 2050, generation capacity reaches 261 GW (target: more than 310 GW) and electricity supplies 27.5% of final energy (target: about 40%). Indicators outside the models' scope are omitted.",
     ],
     downloadLabel: "Download the companion deck (PDF)",
     sidebarLabel: "View the Net-Zero Action Agenda deck",
